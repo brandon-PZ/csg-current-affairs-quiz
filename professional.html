@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>南网专业错题</title>
+<style>
+:root{color-scheme:light;--bg:#fff8e7;--paper:#ffffff;--ink:#332521;--muted:#6e5950;--rule:#e7d1b3;--green:#b51f24;--mint:#fff0bd;--rust:#a41b21;--peach:#fde6e5;--mono:Consolas,"Microsoft YaHei",monospace;--serif:"Songti SC","Noto Serif CJK SC",SimSun,serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.65 "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.52}
+button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #a41b21;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+.mast{background:#b51f24;color:#ffffff;border-bottom:5px solid #edbd46}
+.mast-inner,.shell{max-width:1160px;margin:auto;padding-inline:clamp(16px,4vw,44px)}
+.mast-inner{padding-block:24px 27px;display:flex;justify-content:space-between;align-items:end;gap:20px}
+.eyebrow,.meta,.step,.number{font-family:var(--mono);font-size:.8rem;letter-spacing:.07em}
+.eyebrow{color:#fff0bd}
+h1{font:700 clamp(2.05rem,5vw,3.4rem)/1.15 var(--serif);margin-top:7px}
+.mast-note{color:#fff4d5;font-size:.88rem;text-align:right}
+.mast-side{display:grid;gap:10px;width:260px;flex:none}
+.reward{padding:11px 15px;border:1px solid #f0c86d;background:#981a20;border-radius:5px}
+.rank{font-size:1.1rem;font-weight:700;color:#fff0bd}
+.points-line{display:flex;justify-content:space-between;gap:12px;margin:4px 0 7px;font-size:.83rem;color:#ffffff}
+.points-track{height:9px;border-radius:8px;background:#6d1419;overflow:hidden}
+.points-fill{height:100%;background:#f7cf57;transition:width .2s}
+.question-kind{margin:8px 0 15px;line-height:1.5}
+.question-kind strong{display:inline-block;padding:4px 12px;border-radius:4px;color:#846549;background:#fff3d6;font-size:.88rem}
+#stem:focus,#result-title:focus{outline:none;box-shadow:none}
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr);gap:clamp(24px,5vw,66px);padding-block:30px 42px}
+aside{min-width:0}
+nav{display:grid;gap:6px}
+.nav{background:transparent;border:0;border-bottom:1px solid var(--rule);border-left:3px solid transparent;text-align:left;color:var(--ink);padding:10px 12px;display:grid;grid-template-columns:32px minmax(0,1fr);gap:7px;align-items:baseline}
+.nav:nth-child(odd){background:var(--paper)}
+.nav:nth-child(even){background:#fff4d5}
+.nav:hover,.nav[aria-current="page"]{background:var(--mint);border-left-color:var(--green)}
+.nav .step{color:var(--muted)}
+.nav b{display:block;font-size:1rem}
+.nav small{display:block;color:var(--muted);font-size:.78rem}
+.stats{border-top:1px solid var(--rule);margin-top:26px;padding:12px 5px;font-size:.86rem;color:var(--muted)}
+.stats span{display:block;margin-bottom:5px}
+.stats strong{color:var(--ink);font-variant-numeric:tabular-nums}
+.source{margin-top:12px;color:var(--muted);font-size:.76rem}
+.storage{margin:0 0 15px;padding:8px 12px;background:var(--peach);color:var(--rust)}
+.panel{background:var(--paper);border:1px solid var(--rule);border-top:3px solid var(--green);padding:clamp(16px,4vw,31px);min-width:0}
+.meta{color:var(--muted)}
+h2{font:700 clamp(1.5rem,3.2vw,2.18rem)/1.35 var(--serif);margin:5px 0 9px;color:var(--green)}
+h3{font-size:1.12rem;line-height:1.55;margin:10px 0 14px}
+.lead{color:var(--muted);max-width:42em}
+.route{border-block:1px solid var(--rule);margin:19px 0;padding:13px 0;font-size:.9rem}
+.actions{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:16px}
+.btn{border:1px solid var(--green);background:var(--paper);color:var(--green);border-radius:3px;padding:7px 13px;min-height:42px;font-weight:650}
+.btn:hover:not(:disabled){background:var(--mint)}
+.primary,.primary:hover:not(:disabled){background:var(--green);color:#fffaf0}
+.primary:hover:not(:disabled){background:#94191e}
+.quiet{border-color:var(--rule)}
+.progress{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 15px}
+.dot{font:600 .85rem/1 var(--mono);min-width:36px;min-height:36px;color:var(--ink);background:transparent;border:1px solid var(--rule);border-radius:3px}
+.dot.filled{background:var(--mint)}
+.dot[aria-current="step"]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.stem{font-weight:700;font-size:clamp(1.06rem,2vw,1.26rem);line-height:1.65;margin:11px 0 14px;white-space:pre-wrap}
+fieldset{margin:0;padding:0;border:0;min-width:0}
+legend{padding:0}
+.choices{display:grid;gap:7px;margin:13px 0}
+.choice{display:flex;gap:10px;align-items:baseline;padding:8px 11px;border:1px solid var(--rule);border-radius:3px;cursor:pointer;background:#ffffff}
+.choice:hover,.choice:has(:checked){border-color:var(--green)}
+input[type=radio],input[type=checkbox]{accent-color:var(--green);flex:none;margin:0}
+.letter{font-family:var(--mono);font-weight:700;color:var(--green)}
+.guess,.recall{display:inline-flex;align-items:center;gap:8px;font-size:.92rem;min-height:34px}
+.callout.good{background:var(--mint);border-color:#b78a29}
+.callout.bad{background:var(--peach);border-color:#cb7174}
+.choice.good{background:#e4f3e6;border-color:#78a883}
+.choice.bad{background:#fde6e5;border-color:#cb7174}
+.choice .flag{margin-left:auto;white-space:nowrap;font-size:.8rem}
+.callout{border:1px solid var(--rule);border-left:3px solid var(--green);background:#fff4d5;margin:12px 0;padding:9px 12px;font-size:.9rem}
+.callout p+p,.explain p+p{margin-top:7px}
+.result-card{margin-top:19px;border-top:1px solid var(--rule);padding-top:14px}
+.result-card .choice{cursor:default}
+.result-card .choice:not(.good):not(.bad):hover{border-color:var(--rule)}
+.explain{font-size:.91rem;color:var(--muted);overflow-wrap:anywhere}
+.references{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:9px;font-size:.84rem}
+.references a{color:var(--green);text-underline-offset:3px}
+.archived-note{white-space:pre-wrap;overflow-wrap:anywhere}
+.note-input{display:block;width:100%;margin-top:5px;padding:8px;border:1px solid var(--rule);border-radius:3px;background:var(--paper);color:var(--ink);resize:vertical}
+.label{display:block;font-size:.87rem;font-weight:650;margin-top:12px}
+.reading{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.93rem;margin:8px 0 0}
+details{border-top:1px solid var(--rule);padding:9px 0}
+summary{cursor:pointer;font-weight:650}
+details:first-of-type{margin-top:14px}
+details details{margin-left:10px}
+.muted{font-size:.85rem;color:var(--muted)}
+.summary-line{margin:9px 0;color:var(--muted)}
+.message{color:var(--rust);margin-top:8px;font-size:.88rem}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:740px){.shell{display:block;padding-top:15px}.mast-note{display:none}nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.nav{padding:6px;grid-template-columns:24px 1fr;gap:4px}.stats{margin:9px 0 12px;padding:6px 0 0;display:flex;flex-wrap:wrap;gap:4px 12px}.stats span{margin:0}.source{margin:0 0 12px}.panel{margin-top:8px}}
+@media(max-width:740px){.mast-inner{align-items:start;flex-wrap:wrap}.mast-side{width:100%}.reward{max-width:320px;margin-left:auto}}
+.bank-switch{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 0}.bank-switch a{display:inline-block;padding:5px 13px;border:1px solid var(--rule);border-radius:4px;background:#fff;color:var(--green);font-weight:700;text-decoration:none}.bank-switch a:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+</style>
+</head>
+<body>
+<header class="mast"><div class="mast-inner">
+  <div><nav class="bank-switch" aria-label="题库入口"><a href="index.html">时政刷题</a><a href="professional.html">专业错题</a></nav><p class="eyebrow">南方电网笔试备考 · 专业专项</p><h1>南网专业错题</h1></div>
+  <div class="mast-side"><div id="reward" class="reward" aria-label="积分与段位"></div>
+  <p class="mast-note">专业错题独立练习 · 独立积分与复刷<br>1–4 选 A–D · 空格翻题，末题交卷</p></div>
+</div></header>
+<div class="shell">
+  <aside>
+    <nav id="nav" aria-label="复习章节"></nav>
+    <div id="stats" class="stats"></div>
+    <p class="source">专门收录专业错题。题目、进度、错题笔记和积分与时政分别保存。</p>
+  </aside>
+  <main id="main"></main>
+</div>
+<script type="application/json" id="data">{"days":[["专业错题","收录专业学习和模考中需要巩固的错题。","每组 10 题；先答题，再看答案解析。"]],"questions":[],"sources":{}}</script>
+<script>
+'use strict';
+const {questions, days, sources} = JSON.parse(document.querySelector('#data').textContent);
+const bank = Object.fromEntries(questions.map(q => [q.id, q]));
+const groups = Object.fromEntries(days.map(([label, description, lead], index) => {
+  const id = 'day' + (index + 1);
+  const ids = questions.filter(q => q.group === id).map(q => q.id);
+  return [id, {label, subtitle: `专业专项 · ${ids.length} 题`, description, lead, ids}];
+}));
+groups.review = {label:'错题复刷', subtitle:'隔天重做 · 混合抽题'};
+groups.read = {label:'复习方法与出处', subtitle:'基础五天与专项 · 官方原文'};
+const key = 'csg-professional-mistakes-v1';
+const main = document.querySelector('#main');
+const nav = document.querySelector('#nav');
+const stats = document.querySelector('#stats');
+const fresh = () => ({view:'day1', drafts:{}, completed:{}, queue:{}, results:{}, points:0});
+let storageOK = true;
+let state;
+try {
+  const saved = JSON.parse(localStorage.getItem(key) || 'null');
+  state = saved && Object.hasOwn(groups, saved.view) && saved.drafts && saved.completed && saved.queue && saved.results ? saved : fresh();
+} catch {
+  state = fresh();
+}
+if (!Number.isSafeInteger(state.points) || state.points < 0) state.points = 0;
+
+function save(){
+  try {
+    localStorage.setItem(key, JSON.stringify(state));
+  } catch {
+    storageOK = false;
+    const warning = document.querySelector('#storage-warning');
+    if (warning) warning.hidden = false;
+  }
+}
+save();
+function localDay(offset = 0){
+  const date = new Date();
+  date.setDate(date.getDate() + offset);
+  return [date.getFullYear(),date.getMonth()+1,date.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+}
+const html = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const button = (action,label,cls='',extra='') => `<button type="button" class="btn ${cls}" data-action="${action}" ${extra}>${label}</button>`;
+const isDue = id => state.queue[id]?.due <= localDay();
+const queueIds = () => questions.filter(q => state.queue[q.id]).map(q => q.id);
+const reviewTarget = 3;
+const reviewProgress = entry => `复刷答对 ${entry.correctCount ?? 0} / ${reviewTarget} 次`;
+let displayedDay;
+const sourceLabel = q => `题库第 ${q.n} 题`;
+const getDraft = () => state.drafts[state.view];
+function referenceLinks(ids = []){
+  if (!ids.length) return '';
+  return `<div class="references">${ids.map(id => {
+    const {label,url} = sources[id];
+    return `<a href="${html(url)}" target="_blank" rel="noopener noreferrer">${html(label)}</a>`;
+  }).join('')}</div>`;
+}
+function shuffled(ids){
+  const copy = [...ids];
+  for(let i=copy.length-1;i>0;i--){
+    const j = Math.floor(Math.random() * (i+1));
+    [copy[i],copy[j]] = [copy[j],copy[i]];
+  }
+  return copy;
+}
+function optionOrder(q, order){
+  if (q.kind === '判断'){
+    const keys = Object.keys(q.options);
+    return ['正确','错误'].map(value => keys.find(key => q.options[key] === value)).filter(Boolean);
+  }
+  return order || Object.keys(q.options);
+}
+function displayAnswers(q, picks, order){
+  return optionOrder(q, order).flatMap((key,index) => picks.includes(key) ? [String.fromCharCode(65 + index)] : []).join('、');
+}
+function renderChrome(){
+  displayedDay = localDay();
+  nav.innerHTML = Object.entries(groups).map(([id,group],i)=>`<button type="button" class="nav" data-action="view" data-id="${id}" ${id===state.view?'aria-current="page"':''}><span class="step">0${i+1}</span><span><b>${group.label}</b><small>${group.subtitle}</small></span></button>`).join('');
+  const total = Object.keys(state.completed).length;
+  const queue = queueIds();
+  stats.innerHTML = `<span>已做 <strong>${total} / ${questions.length}</strong></span><span>待复刷 <strong>${queue.length}</strong> · 今日到期 <strong>${queue.filter(isDue).length}</strong></span>`;
+  const progress = state.points % 50;
+  document.querySelector('#reward').innerHTML = `<p class="rank">段位 ${Math.floor(state.points / 50) + 1}</p>
+    <p class="points-line"><span>累计 ${state.points} 分</span><span>本段 ${progress} / 50</span></p>
+    <div class="points-track" role="progressbar" aria-label="当前段位积分" aria-valuemin="0" aria-valuemax="50" aria-valuenow="${progress}"><div class="points-fill" style="width:${progress * 2}%"></div></div>`;
+}
+function renderIntro(){
+  if (state.view === 'read') return renderReading();
+  if (state.view === 'review'){
+    const queue = queueIds();
+    const due = queue.filter(isDue);
+    return `<p class="meta">隔天复习 / 混合抽题</p><h2>错题复刷</h2>
+      <p class="lead">到期题累计答对且有把握 ${reviewTarget} 次后，会退出「今日到期」。中间一天留在「待复刷」，后天再次到期，从 0 次重新计数。</p>
+      <p class="route">今天到期 ${due.length} 题 · 待复刷共 ${queue.length} 题</p>
+      ${queue.length ? `<div class="actions">${button('start-due','复刷到期题','primary',due.length?'':'disabled')}${button('start-mix','混抽待复刷')}</div>
+      <p class="muted">每组最多 10 题。混抽到已到期的题，也可以累积答对次数。</p>
+      <details><summary>待复刷清单与笔记</summary>${queue.map(id=>{
+        const entry = state.queue[id];
+        return `<p class="muted">${sourceLabel(bank[id])} · ${reviewProgress(entry)} · ${isDue(id)?'已到期':entry.due}${entry.note?`<br>${html(entry.note)}`:''}</p>`;
+      }).join('')}</details>` : '<p class="muted">交卷后，错题、未答题和标记「没把握」的题会出现在这里。</p>'}`;
+  }
+  const group = groups[state.view];
+  if (!group.ids.length) return `<p class="meta">专业专项 / 独立题库</p><h2>专业错题</h2><p class="lead">还没有收录专业错题。</p><p class="route">加入题目后，就可以按每组 10 题练习。积分、错题复刷、笔记和快捷键均沿用现有机制，与时政分别保存。</p>`;
+  const done = group.ids.filter(id => state.completed[id]).length;
+  return `<p class="meta">${group.subtitle} · 每组 10 题</p><h2>${group.label}</h2>
+    <p class="lead">${group.description}</p>
+    <div class="route"><p>本章已做 ${done} / ${group.ids.length} 题</p><p>${group.lead}</p></div>
+    <div class="actions">${button('start',done === group.ids.length?'本章已刷完':'开始下一组','primary',done === group.ids.length?'disabled':'')}</div>`;
+}
+function renderReading(){
+ return '<p class="meta">专业专项 / 复习说明</p><h2>复习方法与出处</h2><p class="lead">每组最多 10 题，交卷后查看解析。错题、未答题和没把握的题进入待复刷。</p><p class="route">到期题累计有把握地答对 3 次后，中间一天留在待复刷，后天再次到期。每答一道题得 1 分，每 50 分升一个段位。</p><p class="muted">本入口与时政的积分、记录和错题相互独立。题目出处在每道题的解析下方显示。</p>';
+}
+function renderQuiz(draft){
+  const q = bank[draft.ids[draft.index]];
+  const selections = draft.picks[q.id] || [];
+  return `<p class="meta">${groups[state.view].label} / 已答 <span id="answered">${Object.values(draft.picks).filter(p=>p.length).length}</span> / ${draft.ids.length}</p>
+    <div class="progress" aria-label="本组题目">${draft.ids.map((id,i)=>`<button type="button" id="step-${i}" class="dot ${draft.picks[id]?.length?'filled':''}" aria-label="本组第 ${i+1} 题${draft.picks[id]?.length?'，已答':'，未答'}" data-action="jump" data-id="${i}" ${i===draft.index?'aria-current="step"':''}>${i+1}</button>`).join('')}</div>
+    <p class="meta" id="question-source">${sourceLabel(q)} · ${q.topic}</p>
+    <fieldset aria-labelledby="stem question-source">
+      <legend id="stem" class="stem" tabindex="-1">${html(q.stem)}</legend>
+      <p class="question-kind"><strong>${html(q.kind)}</strong></p>
+      <label class="recall"><input type="checkbox" id="recall" ${draft.recall?'checked':''}> 先凭题干回忆（遮住选项）</label>
+      <div id="choice-area" ${draft.recall?'hidden':''}><div class="choices">${optionOrder(q, draft.orders?.[q.id]).map((key,index)=>`
+        <label class="choice"><input type="${q.kind==='多选'?'checkbox':'radio'}" name="answer" value="${key}" ${selections.includes(key)?'checked':''}><span class="letter">${String.fromCharCode(65 + index)}</span><span>${html(q.options[key])}</span></label>`).join('')}</div></div>
+      <label class="guess"><input type="checkbox" id="guess" ${draft.guesses[q.id]?'checked':''}> 这题没把握</label>
+    </fieldset>
+    <div class="actions">
+      ${button('prev','上一题','quiet',draft.index===0?'disabled':'')}
+      ${button('next','下一题','',draft.index===draft.ids.length-1?'disabled':'')}
+      ${button('submit','交卷对答案','primary')}
+    </div>
+    <div id="submit-check" hidden class="callout bad">
+      <p id="unanswered"></p>
+      <div class="actions">${button('confirm-submit','交卷并记录未答题','primary')}${button('cancel-submit','继续答题','quiet')}</div>
+    </div>`;
+}
+function grade(draft){
+  if (getDraft() !== draft) return;
+  const day = localDay();
+  const reviewing = state.view === 'review';
+  const items = draft.ids.map(id=>{
+    const q = bank[id];
+    const picks = draft.picks[id] || [];
+    const unsure = Boolean(draft.guesses[id]);
+    const isCorrect = picks.length === q.answer.length && q.answer.every(option=>picks.includes(option));
+    const status = !picks.length ? 'blank' : isCorrect ? 'correct' : 'wrong';
+    const existing = state.queue[id];
+    let nextDue;
+    if (reviewing && existing?.due <= day && isCorrect && !unsure){
+      existing.correctCount = (existing.correctCount ?? 0) + 1;
+      if (existing.correctCount >= reviewTarget){
+        nextDue = localDay(2);
+        existing.due = nextDue;
+        existing.correctCount = 0;
+      }
+    } else if (!existing && (!isCorrect || unsure)){
+      state.queue[id] = {due:localDay(1), note:'', correctCount:0};
+    }
+    if (!reviewing) state.completed[id] = true;
+    return {id, picks, unsure, status, nextDue, order:optionOrder(q, draft.orders?.[id])};
+  });
+  const earned = items.filter(item => item.picks.length).length;
+  state.points += earned;
+  state.results[state.view] = {items, day, earned};
+  delete state.drafts[state.view];
+  save();
+  render('result-title');
+}
+function renderResult(result){
+  const items = result.items;
+  const correct = items.filter(item=>item.status==='correct').length;
+  const labels = {correct:'答对',wrong:'答错',blank:'未作答'};
+  return `<p class="meta">${groups[state.view].label} / 本组已交卷</p>
+    <h2 id="result-title" tabindex="-1">本组答对 ${correct} / ${items.length} 题</h2>
+    ${result.earned !== undefined ? `<p class="summary-line">本次积分 +${result.earned} · 累计 ${state.points} 分</p>` : ''}
+    <p class="summary-line">错题 ${items.filter(i=>i.status==='wrong').length} · 未答 ${items.filter(i=>i.status==='blank').length} · 猜对 ${items.filter(i=>i.status==='correct'&&i.unsure).length}</p>
+    <div class="actions">${button('finish','返回章节','primary')}</div>
+    ${items.map(item=>{
+      const q = bank[item.id];
+      const inQueue = state.queue[q.id];
+      const missed = q.answer.filter(letter=>!item.picks.includes(letter));
+      const extra = item.picks.filter(letter=>!q.answer.includes(letter));
+      const badge = item.nextDue ? `累计答对 ${reviewTarget} 次 · 下次复刷 ${item.nextDue}`
+        : item.autoCleared || item.cleared ? '已移出待复刷' : item.status==='correct' && item.unsure ? '猜对 · 待复刷' : labels[item.status];
+      const answerLabel = '参考答案';
+      return `<article class="result-card">
+      <p class="meta">${sourceLabel(q)} · ${badge}</p><h3>${html(q.stem)}</h3>
+      <p class="question-kind"><strong>${html(q.kind)}</strong></p>
+      <p class="callout ${item.status==='correct'?'good':'bad'}">你的答案 <b>${displayAnswers(q,item.picks,item.order)||'未答'}</b> · ${answerLabel} <b>${displayAnswers(q,q.answer,item.order)}</b>
+      ${q.kind==='多选' && item.status!=='correct' ? `<br>漏选 ${displayAnswers(q,missed,item.order)||'无'} · 误选 ${displayAnswers(q,extra,item.order)||'无'}` : ''}</p>
+      <div class="choices">${optionOrder(q,item.order).map((key,index)=>`<div class="choice ${q.answer.includes(key)?'good':item.picks.includes(key)?'bad':''}"><span class="letter">${String.fromCharCode(65 + index)}</span><span>${html(q.options[key])}</span>${q.answer.includes(key)?`<span class="flag">${answerLabel}</span>`:''}</div>`).join('')}</div>
+      <div class="explain">${q.explanation.map(block=>`<p>${html(block)}</p>`).join('')}</div>
+      ${referenceLinks(q.refs)}
+      ${inQueue ? `<label class="label" for="note-${q.id}">复习笔记 · 我混淆了什么 → 正确事实</label><textarea id="note-${q.id}" class="note-input" data-note="${q.id}" rows="2" placeholder="用一行记下这次容易混淆的点">${html(inQueue.note)}</textarea><p class="muted">${reviewProgress(inQueue)} · 下次复刷 ${inQueue.due}</p>` : ''}
+      </article>`;
+    }).join('')}
+    <div class="actions">${button('finish','返回章节','primary')}</div>`;
+}
+function render(focus){
+  renderChrome();
+  const draft = getDraft();
+  const result = state.results[state.view];
+  main.innerHTML = `<p class="storage" id="storage-warning" ${storageOK?'hidden':''} role="status">当前浏览器无法保存进度。请保持本页打开，或换一个浏览器重新打开文件。</p>
+    <section class="panel">${draft ? renderQuiz(draft) : result ? renderResult(result) : renderIntro()}</section>`;
+  if (focus) document.getElementById(focus)?.focus();
+}
+function start(ids){
+  if (!ids.length) return;
+  const selected = ids.slice(0,10);
+  const orders = Object.fromEntries(selected.map(id => {
+    const q = bank[id];
+    const original = optionOrder(q);
+    const order = state.view === 'review' && q.kind !== '判断' ? shuffled(original) : original;
+    if (state.view === 'review' && q.kind !== '判断' && order.length > 1 && order.every((key,index)=>key === original[index])){
+      order.push(order.shift());
+    }
+    return [id, order];
+  }));
+  state.drafts[state.view] = {ids:selected,index:0,picks:{},guesses:{},orders,recall:state.view==='review'};
+  save();
+  render('stem');
+}
+document.addEventListener('click',event=>{
+  const control = event.target.closest('button[data-action]');
+  if (!control) return;
+  const {action,id} = control.dataset;
+  const draft = getDraft();
+  switch(action){
+    case 'view':
+      state.view = id;
+      save();
+      render();
+      nav.querySelector('[aria-current="page"]')?.focus({preventScroll:true});
+      break;
+    case 'start':
+      start(groups[state.view].ids.filter(qid=>!state.completed[qid]));
+      break;
+    case 'start-due':
+      start(shuffled(queueIds().filter(isDue)));
+      break;
+    case 'start-mix':
+      start(shuffled(queueIds()));
+      break;
+    case 'prev':
+    case 'next':
+    case 'jump':
+      draft.index = action==='jump' ? Number(id) : draft.index + (action==='next'?1:-1);
+      save();
+      render('stem');
+      break;
+    case 'submit': {
+      const missing = draft.ids.filter(qid=>!draft.picks[qid]?.length).length;
+      if (!missing) {
+        grade(draft);
+        break;
+      }
+      document.querySelector('#unanswered').textContent = `还有 ${missing} 题没答，交卷后会计入待复刷。`;
+      document.querySelector('#submit-check').hidden = false;
+      document.querySelector('[data-action="confirm-submit"]').focus();
+      break;
+    }
+    case 'cancel-submit':
+      document.querySelector('#submit-check').hidden = true;
+      document.querySelector('[data-action="submit"]').focus();
+      break;
+    case 'confirm-submit':
+      grade(draft);
+      break;
+    case 'finish':
+      delete state.results[state.view];
+      save();
+      render();
+      window.scrollTo(0,0);
+      break;
+  }
+});
+main.addEventListener('change',event=>{
+  const input = event.target;
+  const draft = getDraft();
+  if (!draft) return;
+  const id = draft.ids[draft.index];
+  if (input.name==='answer'){
+    draft.picks[id] = [...main.querySelectorAll('input[name="answer"]:checked')].map(element=>element.value);
+    document.querySelector('#answered').textContent = Object.values(draft.picks).filter(p=>p.length).length;
+    const step = document.querySelector('#step-'+draft.index);
+    step.classList.toggle('filled', Boolean(draft.picks[id].length));
+    step.setAttribute('aria-label',`本组第 ${draft.index+1} 题，${draft.picks[id].length?'已答':'未答'}`);
+    document.querySelector('#submit-check').hidden = true;
+  } else if (input.id==='guess'){
+    draft.guesses[id] = input.checked;
+  } else if (input.id==='recall'){
+    draft.recall = input.checked;
+    document.querySelector('#choice-area').hidden = input.checked;
+  }
+  save();
+});
+main.addEventListener('input',event=>{
+  const id = event.target.dataset.note;
+  if (!id || !state.queue[id]) return;
+  state.queue[id].note = event.target.value;
+  save();
+});
+let spaceHeld = false;
+document.addEventListener('keydown',event=>{
+  const isSpace = event.code === 'Space' || event.key === ' ';
+  const optionIndex = ['1','2','3','4'].indexOf(event.key);
+  if (!isSpace && optionIndex < 0) return;
+  if (event.isComposing || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+  if (event.target.closest('textarea,select,[contenteditable]:not([contenteditable="false"]),input:not([type="radio"]):not([type="checkbox"]):not([type="button"]):not([type="submit"])')) return;
+  const draft = getDraft();
+  if (!draft && isSpace && state.results[state.view]){
+    event.preventDefault();
+    if (spaceHeld || event.repeat) return;
+    spaceHeld = true;
+    main.querySelector('[data-action="finish"]').click();
+    return;
+  }
+  if (!draft) return;
+  event.preventDefault();
+  if (!isSpace){
+    if (event.repeat || !document.querySelector('#submit-check').hidden) return;
+    const option = main.querySelectorAll('input[name="answer"]')[optionIndex];
+    if (option) option.click();
+    return;
+  }
+  if (spaceHeld || event.repeat) return;
+  spaceHeld = true;
+  if (!document.querySelector('#submit-check').hidden) return;
+  const action = draft.index === draft.ids.length - 1 ? 'submit' : 'next';
+  main.querySelector(`[data-action="${action}"]`).click();
+});
+document.addEventListener('keyup',event=>{
+  if (event.code !== 'Space' && event.key !== ' ') return;
+  if (spaceHeld) event.preventDefault();
+  spaceHeld = false;
+});
+window.addEventListener('blur',()=>{spaceHeld = false;});
+render();
+function refreshReviewDate(){
+  if (localDay() === displayedDay) return;
+  if (state.view === 'review' && !getDraft() && !state.results.review) render();
+  else renderChrome();
+}
+window.addEventListener('focus', refreshReviewDate);
+setInterval(refreshReviewDate, 60_000);
+</script>
+</body>
+</html>
