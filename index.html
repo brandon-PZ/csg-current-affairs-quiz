@@ -269,6 +269,8 @@ function grade(draft){
     const isCorrect = picks.length === q.answer.length && q.answer.every(option=>picks.includes(option));
     const status = !picks.length ? 'blank' : isCorrect ? 'correct' : 'wrong';
     const existing = state.queue[id];
+    const reviewBefore = reviewing && existing?.due <= day && isCorrect && !unsure
+      ? {due:existing.due, correctCount:existing.correctCount ?? 0} : undefined;
     let nextDue;
     if (reviewing && existing?.due <= day && isCorrect && !unsure){
       existing.correctCount = (existing.correctCount ?? 0) + 1;
@@ -281,7 +283,7 @@ function grade(draft){
       state.queue[id] = {due:localDay(1), note:'', correctCount:0};
     }
     if (!reviewing) state.completed[id] = true;
-    return {id, picks, unsure, status, nextDue, order:optionOrder(q, draft.orders?.[id])};
+    return {id, picks, unsure, status, nextDue, reviewBefore, order:optionOrder(q, draft.orders?.[id])};
   });
   const earned = items.filter(item => item.picks.length).length;
   state.points += earned;
@@ -308,7 +310,7 @@ function renderResult(result){
         : item.autoCleared || item.cleared ? '已移出待复刷' : item.status==='correct' && item.unsure ? '猜对 · 待复刷' : labels[item.status];
       const answerLabel = '参考答案';
       return `<article class="result-card">
-      <p class="meta">${sourceLabel(q)} · ${badge}</p><h3>${html(q.stem)}</h3>
+      <p class="meta">${sourceLabel(q)} · ${badge} ${item.status==='correct' ? button('mark-guessed',item.unsure?'已加入待复刷':'我是猜的','quiet','data-id="'+html(item.id)+'" '+(item.unsure?'disabled':'')) : ''}</p><h3>${html(q.stem)}</h3>
       <p class="question-kind"><strong>${html(q.kind)}</strong></p>
       <p class="callout ${item.status==='correct'?'good':'bad'}">你的答案 <b>${displayAnswers(q,item.picks,item.order)||'未答'}</b> · ${answerLabel} <b>${displayAnswers(q,q.answer,item.order)}</b>
       ${q.kind==='多选' && item.status!=='correct' ? `<br>漏选 ${displayAnswers(q,missed,item.order)||'无'} · 误选 ${displayAnswers(q,extra,item.order)||'无'}` : ''}</p>
@@ -390,6 +392,25 @@ document.addEventListener('click',event=>{
     case 'confirm-submit':
       grade(draft);
       break;
+    case 'mark-guessed': {
+      const item = state.results[state.view]?.items.find(entry=>entry.id===id);
+      if (!item || item.status!=='correct' || item.unsure) break;
+      item.unsure = true;
+      if (!state.queue[id]) state.queue[id] = {due:localDay(1), note:'', correctCount:0};
+      // A post-submit guess must not earn a confident-correct review credit.
+      if (item.reviewBefore) {
+        Object.assign(state.queue[id], item.reviewBefore);
+      } else if (item.nextDue) {
+        state.queue[id].due = localDay(1);
+        state.queue[id].correctCount = 0;
+      }
+      delete item.nextDue;
+      delete item.autoCleared;
+      delete item.cleared;
+      save();
+      render();
+      break;
+    }
     case 'finish':
       delete state.results[state.view];
       save();
