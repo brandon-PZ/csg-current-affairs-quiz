@@ -109,7 +109,7 @@ details details{margin-left:10px}
 <div class="shell">
   <aside>
     <nav id="nav" aria-label="复习章节"></nav>
-    <div id="stats" class="stats"></div>
+    <div id="stats" class="stats"></div><button type="button" class="btn quiet" data-action="import-culture">合并文化错题</button><input type="file" id="culture-review-file" accept=".json,application/json" hidden><p class="source" id="culture-import-message" role="status">在文化册导出待复刷题，再选择合并包；新迁入题立即加入今日到期。</p>
     <p class="source">根据公开政策、公告与报道编写的模拟练习。题干、选项和解析均内置，交卷后可查出处。</p>
   </aside>
   <main id="main"></main>
@@ -168,6 +168,48 @@ function save(){
   }
 }
 save();
+// Personal culture imports are stored only in this browser, never in the shared bank.
+function validCultureQuestion(q){
+  if (!q || typeof q.id!=='string' || !q.id || q.id.length>200 || typeof q.stem!=='string' || !q.stem.trim()) return false;
+  if (!['单选','多选','判断'].includes(q.kind) || !q.options || Array.isArray(q.options)) return false;
+  const keys=Object.keys(q.options);
+  if (keys.length<2 || keys.length>8 || !keys.every(k=>/^[A-H]$/.test(k)&&typeof q.options[k]==='string')) return false;
+  if (!Array.isArray(q.answer) || !q.answer.length || new Set(q.answer).size!==q.answer.length || !q.answer.every(k=>Object.hasOwn(q.options,k))) return false;
+  if(q.kind!=='多选' && q.answer.length!==1) return false;
+  if(q.kind==='判断' && (keys.length!==2 || q.options.A!=='正确' || q.options.B!=='错误')) return false;
+  return Array.isArray(q.explanation)&&q.explanation.every(s=>typeof s==='string');
+}
+function validCultureSource(s){return s && typeof s.label==='string' && typeof s.url==='string' && /^https?:\/\//i.test(s.url);}
+if (!Array.isArray(state.cultureQuestions)) state.cultureQuestions=[];
+state.cultureQuestions=state.cultureQuestions.filter(q=>validCultureQuestion(q)&&q.id.startsWith('culture-review:'));
+for (const q of state.cultureQuestions) if(!bank[q.id]) {questions.push(q);bank[q.id]=q;}
+if(!state.cultureSources || typeof state.cultureSources!=='object')state.cultureSources={};
+for(const [id,source] of Object.entries(state.cultureSources))if(id.startsWith('culture-source:')&&validCultureSource(source))sources[id]=source;
+function importCultureReview(payload){
+  if(payload?.format!=='csg-culture-review-v1' || !Array.isArray(payload.questions) || !payload.questions.length || payload.questions.length>5000)throw Error('请选择文化册“导出错题供时政合并”生成的JSON文件。');
+  if(!payload.questions.every(validCultureQuestion) || new Set(payload.questions.map(q=>q.id)).size!==payload.questions.length)throw Error('文件中有题目格式不完整，未导入任何记录。');
+  const sourceMap={};
+  for(const [id,s]of Object.entries(payload.sources || {}))if(validCultureSource(s))sourceMap[id]='culture-source:'+id;
+  const prepared=payload.questions.map(q=>{
+    const existing=bank[q.id];
+    const same=existing && existing.stem===q.stem && JSON.stringify(existing.options)===JSON.stringify(q.options) && JSON.stringify(existing.answer)===JSON.stringify(q.answer);
+    const id=same?q.id:'culture-review:'+q.id;
+    return {id,originalId:q.id,q:{id,group:'culture-review',n:q.n || 0,kind:q.kind,stem:q.stem,options:{...q.options},answer:[...q.answer],
+      explanation:q.explanation.length?[...q.explanation]:['原文化册未附解析，请对照出处复习。'],refs:(q.refs || []).filter(ref=>sourceMap[ref]).map(ref=>sourceMap[ref]),
+      topic:'文化册迁入',origin:'文化册错题 · '+(q.origin || '原题 '+q.n)}};
+  });
+  for(const [oldId,id] of Object.entries(sourceMap)){const source=payload.sources[oldId];state.cultureSources[id]={label:source.label,url:source.url};sources[id]=state.cultureSources[id];}
+  let added=0,existing=0;
+  for(const item of prepared){
+    if(!bank[item.id]){state.cultureQuestions.push(item.q);questions.push(item.q);bank[item.id]=item.q;}
+    if(state.queue[item.id]){existing++;continue;}
+    const note=payload.queue?.[item.originalId]?.note;
+    state.queue[item.id]={due:localDay(),correctCount:0,note:typeof note==='string'?note:''};added++;
+  }
+  state.view='review';save();render();
+  return {added,existing};
+}
+
 function localDay(offset = 0){
   const date = new Date();
   date.setDate(date.getDate() + offset);
@@ -388,6 +430,9 @@ document.addEventListener('click',event=>{
   const {action,id} = control.dataset;
   const draft = getDraft();
   switch(action){
+    case 'import-culture':
+      document.querySelector('#culture-review-file').click();
+      break;
     case 'view':
       state.view = id;
       save();
@@ -481,6 +526,17 @@ main.addEventListener('input',event=>{
   state.queue[id].note = event.target.value;
   save();
 });
+document.querySelector('#culture-review-file').addEventListener('change',async event=>{
+  const input=event.target;const file=input.files?.[0];if(!file)return;
+  const message=document.querySelector('#culture-import-message');
+  try{
+    if(file.size>10*1024*1024)throw Error('文件超过10MB，请重新导出文化册的错题合并包。');
+    const result=importCultureReview(JSON.parse(await file.text()));
+    message.textContent='已新增 '+result.added+' 道到今日到期；'+result.existing+' 道已在待复刷，保留其原进度。';
+  }catch(error){message.textContent=error instanceof SyntaxError?'文件不是有效JSON，请使用文化册导出的错题合并包。':error.message;}
+  finally{input.value='';}
+});
+
 let spaceHeld = false;
 document.addEventListener('keydown',event=>{
   const isSpace = event.code === 'Space' || event.key === ' ';
