@@ -202,7 +202,7 @@ function importCultureReview(payload){
   let added=0,existing=0;
   for(const item of prepared){
     if(!bank[item.id]){state.cultureQuestions.push(item.q);questions.push(item.q);bank[item.id]=item.q;}
-    if(state.queue[item.id]){existing++;continue;}
+    if(state.queue[item.id]){if(!state.queue[item.id].due || state.queue[item.id].due>localDay())state.queue[item.id].due=localDay();existing++;continue;}
     const note=payload.queue?.[item.originalId]?.note;
     state.queue[item.id]={due:localDay(),correctCount:0,note:typeof note==='string'?note:''};added++;
   }
