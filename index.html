@@ -383,7 +383,7 @@ function renderResult(result){
       const inQueue = state.queue[q.id];
       const missed = q.answer.filter(letter=>!item.picks.includes(letter));
       const extra = item.picks.filter(letter=>!q.answer.includes(letter));
-      const badge = item.nextDue ? `累计答对 ${reviewTarget} 次 · 下次复刷 ${item.nextDue}`
+      const badge = item.deferredToday ? `已移出本日待复刷 · 下次复刷 ${inQueue?.due || ''}` : item.nextDue ? `累计答对 ${reviewTarget} 次 · 下次复刷 ${item.nextDue}`
         : item.autoCleared || item.cleared ? '已移出待复刷' : item.status==='correct' && item.unsure ? '猜对 · 待复刷' : labels[item.status];
       const answerLabel = '参考答案';
       return `<article class="result-card">
@@ -394,6 +394,7 @@ function renderResult(result){
       <div class="choices">${optionOrder(q,item.order).map((key,index)=>`<div class="choice ${q.answer.includes(key)?'good':item.picks.includes(key)?'bad':''}"><span class="letter">${String.fromCharCode(65 + index)}</span><span>${html(q.options[key])}</span>${q.answer.includes(key)?`<span class="flag">${answerLabel}</span>`:''}</div>`).join('')}</div>
       <div class="explain">${q.explanation.map(block=>`<p>${html(block)}</p>`).join('')}</div>
       ${referenceLinks(q.refs)}
+      ${inQueue ? `<div class="actions">${button('defer-today',isDue(q.id)?'移出本日待复刷':'今日无需复刷 · '+inQueue.due,'quiet','data-id="'+html(q.id)+'" '+(isDue(q.id)?'':'disabled'))}</div>` : ''}
       ${inQueue ? `<label class="label" for="note-${q.id}">复习笔记 · 我混淆了什么 → 正确事实</label><textarea id="note-${q.id}" class="note-input" data-note="${q.id}" rows="2" placeholder="用一行记下这次容易混淆的点">${html(inQueue.note)}</textarea><p class="muted">${reviewProgress(inQueue)} · 下次复刷 ${inQueue.due}</p>` : ''}
       </article>`;
     }).join('')}
@@ -473,10 +474,22 @@ document.addEventListener('click',event=>{
     case 'confirm-submit':
       grade(draft);
       break;
+    case 'defer-today': {
+      const item = state.results[state.view]?.items.find(entry=>entry.id===id);
+      const entry = state.queue[id];
+      if (!item || !entry || !isDue(id)) break;
+      entry.due = localDay(2);
+      entry.correctCount = 0;
+      item.deferredToday = true;
+      save();
+      render();
+      break;
+    }
     case 'mark-guessed': {
       const item = state.results[state.view]?.items.find(entry=>entry.id===id);
       if (!item || item.status!=='correct' || item.unsure) break;
       item.unsure = true;
+      delete item.deferredToday;
       if (!state.queue[id]) state.queue[id] = {due:localDay(1), note:'', correctCount:0};
       // A post-submit guess must not earn a confident-correct review credit.
       if (item.reviewBefore) {
